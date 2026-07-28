@@ -59,12 +59,12 @@ export default function KeeperForm({ teamName, options, onSubmitted, onSwitchTea
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">
-      <div className="w-full max-w-phone bg-white rounded-2xl shadow-lg p-8">
+      <div className="w-full max-w-phone sm:max-w-lg lg:max-w-2xl bg-white rounded-2xl shadow-xl p-8 lg:p-10 border-t-4 border-field-green">
         <button className="text-sm text-gray-500 mb-4" onClick={onSwitchTeam}>
           ← Switch team
         </button>
-        <h1 className="text-2xl font-bold mb-1">{teamName}</h1>
-        <p className="text-gray-600 mb-6">Select the one player you'd like to keep.</p>
+        <h1 className="text-2xl lg:text-3xl font-bold mb-1 text-field-green-dark">{teamName}</h1>
+        <p className="text-gray-600 mb-6 lg:text-lg">Select the one player you'd like to keep.</p>
 
         {loading ? (
           <p className="text-gray-500">Loading…</p>
@@ -93,30 +93,32 @@ export default function KeeperForm({ teamName, options, onSubmitted, onSwitchTea
                 <span className="font-medium">Keep No Player</span>
               </label>
 
-              {options.map((opt) => (
-                <label
-                  key={opt.player}
-                  className={`flex items-center justify-between gap-3 border rounded-lg px-4 py-3 cursor-pointer ${
-                    selected === opt.player ? 'border-field-green bg-green-50' : 'border-gray-200'
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      checked={selected === opt.player}
-                      onChange={() => setSelected(opt.player)}
-                    />
-                    <span>{opt.player}</span>
-                  </span>
-                  <span className="text-gray-500 font-medium">${opt.price}</span>
-                </label>
-              ))}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                {options.map((opt) => (
+                  <label
+                    key={opt.player}
+                    className={`flex items-center justify-between gap-3 border rounded-lg px-4 py-3 cursor-pointer ${
+                      selected === opt.player ? 'border-field-green bg-green-50' : 'border-gray-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <input
+                        type="checkbox"
+                        checked={selected === opt.player}
+                        onChange={() => setSelected(opt.player)}
+                      />
+                      <span>{opt.player}</span>
+                    </span>
+                    <span className="text-amber-700 font-bold">${opt.price}</span>
+                  </label>
+                ))}
+              </div>
             </div>
 
             {error && <p className="text-red-600 text-sm mb-4">{error}</p>}
 
             <button
-              className="w-full bg-field-green hover:bg-field-green-dark text-white font-semibold py-3 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full bg-field-green hover:bg-field-green-dark text-white font-semibold py-3 lg:py-4 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed"
               disabled={!selected || submitting}
               onClick={handleSubmit}
             >

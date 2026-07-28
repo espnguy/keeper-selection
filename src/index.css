@@ -3,5 +3,5 @@
 @tailwind utilities;
 
 body {
-  @apply bg-gray-50 text-gray-900;
+  @apply min-h-screen bg-gradient-to-br from-emerald-50 via-white to-amber-50 text-gray-900;
 }

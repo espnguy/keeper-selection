@@ -3,6 +3,8 @@ import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import keeperHandler from './api/keeper.js';
 import adminHandler from './api/admin.js';
+import adminPlayersHandler from './api/adminPlayers.js';
+import optionsHandler from './api/options.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -25,7 +27,9 @@ function asyncRoute(handler) {
 }
 
 app.all('/api/keeper', asyncRoute(keeperHandler));
+app.all('/api/options', asyncRoute(optionsHandler));
 app.all('/admin', asyncRoute(adminHandler));
+app.all('/admin/players', asyncRoute(adminPlayersHandler));
 
 app.use(express.static(join(__dirname, 'dist')));
 

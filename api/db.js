@@ -36,7 +36,57 @@ export async function ensureSchema() {
       value TEXT
     )
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS player_overrides (
+      team_name TEXT NOT NULL,
+      player_name TEXT NOT NULL,
+      price INT NOT NULL,
+      eligible BOOLEAN NOT NULL DEFAULT true,
+      PRIMARY KEY (team_name, player_name)
+    )
+  `;
   _schemaReady = true;
+}
+
+function overrideKey(team, player) {
+  return team + '::' + player;
+}
+
+export async function getOverridesMap(sql) {
+  const rows = await sql`SELECT team_name, player_name, price, eligible FROM player_overrides`;
+  const map = new Map();
+  for (const row of rows) {
+    map.set(overrideKey(row.team_name, row.player_name), { price: row.price, eligible: row.eligible });
+  }
+  return map;
+}
+
+export function applyOverrides(baseOptions, overridesMap, { eligibleOnly = false } = {}) {
+  const result = {};
+  for (const [team, players] of Object.entries(baseOptions)) {
+    const list = [];
+    for (const p of players) {
+      const override = overridesMap.get(overrideKey(team, p.player));
+      const eligible = override ? override.eligible : true;
+      const price = override ? override.price : p.price;
+      if (eligibleOnly && !eligible) continue;
+      list.push({ player: p.player, price, eligible });
+    }
+    result[team] = list;
+  }
+  return result;
+}
+
+export async function saveOverride(sql, team, player, price, eligible, basePrice) {
+  if (price === basePrice && eligible === true) {
+    await sql`DELETE FROM player_overrides WHERE team_name = ${team} AND player_name = ${player}`;
+    return;
+  }
+  await sql`
+    INSERT INTO player_overrides (team_name, player_name, price, eligible)
+    VALUES (${team}, ${player}, ${price}, ${eligible})
+    ON CONFLICT (team_name, player_name) DO UPDATE SET price = EXCLUDED.price, eligible = EXCLUDED.eligible
+  `;
 }
 
 export async function getSubmissionsOpen(sql) {

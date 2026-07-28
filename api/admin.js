@@ -118,6 +118,7 @@ function renderPage({ currentPicks, history, submissionsOpen }) {
       ${submissionsOpen ? 'Close submissions' : 'Reopen submissions'}
     </button>
   </form>
+  <p><a href="/admin/players">Manage Players &rarr;</a></p>
 
   <h2>Current Picks (${currentPicks.filter((p) => p.pick).length} / ${currentPicks.length} teams submitted)</h2>
   <table>

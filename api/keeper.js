@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { getSql, ensureSchema, getSubmissionsOpen, clientIp } from './db.js';
+import { getSql, ensureSchema, getSubmissionsOpen, clientIp, getOverridesMap, applyOverrides } from './db.js';
 import { KEEPER_OPTIONS } from '../data/keeperOptions.js';
 
 const SubmitSchema = z
@@ -71,9 +71,12 @@ export default async function handler(req, res) {
     return bad(res, 400, 'Unknown team.');
   }
 
+  const overrides = await getOverridesMap(sql);
+  const effectiveOptions = applyOverrides(KEEPER_OPTIONS, overrides, { eligibleOnly: true })[teamName];
+
   let price = null;
   if (playerName !== null) {
-    const match = options.find((o) => o.player === playerName);
+    const match = effectiveOptions.find((o) => o.player === playerName);
     if (!match) {
       return bad(res, 400, 'That player is not an eligible keeper for this team.');
     }
