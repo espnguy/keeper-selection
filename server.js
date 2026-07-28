@@ -1,6 +1,7 @@
 import express from 'express';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { timingSafeEqual } from 'crypto';
 import keeperHandler from './api/keeper.js';
 import adminHandler from './api/admin.js';
 import adminPlayersHandler from './api/adminPlayers.js';
@@ -26,10 +27,37 @@ function asyncRoute(handler) {
   };
 }
 
+function safeEqual(a, b) {
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+function requireAdminAuth(req, res, next) {
+  const configuredPassword = process.env.ADMIN_PASSWORD;
+  if (!configuredPassword) {
+    return res.status(503).send('Admin access is not configured.');
+  }
+
+  const header = req.headers.authorization || '';
+  const [scheme, encoded] = header.split(' ');
+  if (scheme === 'Basic' && encoded) {
+    const decoded = Buffer.from(encoded, 'base64').toString('utf8');
+    const password = decoded.slice(decoded.indexOf(':') + 1);
+    if (safeEqual(password, configuredPassword)) {
+      return next();
+    }
+  }
+
+  res.setHeader('WWW-Authenticate', 'Basic realm="Admin"');
+  return res.status(401).send('Authentication required.');
+}
+
 app.all('/api/keeper', asyncRoute(keeperHandler));
 app.all('/api/options', asyncRoute(optionsHandler));
-app.all('/admin', asyncRoute(adminHandler));
-app.all('/admin/players', asyncRoute(adminPlayersHandler));
+app.all('/admin', requireAdminAuth, asyncRoute(adminHandler));
+app.all('/admin/players', requireAdminAuth, asyncRoute(adminPlayersHandler));
 
 app.use(express.static(join(__dirname, 'dist')));
 
