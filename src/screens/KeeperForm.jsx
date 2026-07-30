@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { FINAL_YEAR_KEEPERS } from '../../data/finalYearKeepers.js';
 
 const NONE = '__NONE__';
 
@@ -107,7 +108,12 @@ export default function KeeperForm({ teamName, options, onSubmitted, onSwitchTea
                         checked={selected === opt.player}
                         onChange={() => setSelected(opt.player)}
                       />
-                      <span>{opt.player}</span>
+                      <span>
+                        {opt.player}
+                        {FINAL_YEAR_KEEPERS.has(opt.player) && (
+                          <strong className="text-red-600"> (Final Year to Keep)</strong>
+                        )}
+                      </span>
                     </span>
                     <span className="text-amber-700 font-bold">${opt.price}</span>
                   </label>
