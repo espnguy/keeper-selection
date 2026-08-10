@@ -6,6 +6,7 @@ import keeperHandler from './api/keeper.js';
 import adminHandler from './api/admin.js';
 import adminPlayersHandler from './api/adminPlayers.js';
 import optionsHandler from './api/options.js';
+import currentKeepersHandler from './api/currentkeepers.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -56,6 +57,7 @@ function requireAdminAuth(req, res, next) {
 
 app.all('/api/keeper', asyncRoute(keeperHandler));
 app.all('/api/options', asyncRoute(optionsHandler));
+app.all('/currentkeepers', asyncRoute(currentKeepersHandler));
 app.all('/admin', requireAdminAuth, asyncRoute(adminHandler));
 app.all('/admin/players', requireAdminAuth, asyncRoute(adminPlayersHandler));
 

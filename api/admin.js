@@ -1,44 +1,6 @@
 import { getSql, ensureSchema, getSubmissionsOpen, setSubmissionsOpen } from './db.js';
 import { KEEPER_OPTIONS } from '../data/keeperOptions.js';
-
-const ET = 'America/New_York';
-
-function escapeHtml(str) {
-  if (str == null) return '';
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function fmtDate(d) {
-  return new Date(d).toLocaleString('en-US', {
-    timeZone: ET,
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    second: '2-digit',
-  });
-}
-
-async function getCurrentPicks(sql) {
-  const rows = await sql`
-    SELECT DISTINCT ON (team_name) team_name, player_name, price, created_at
-    FROM keeper_submissions
-    ORDER BY team_name, created_at DESC
-  `;
-  const byTeam = new Map(rows.map((r) => [r.team_name, r]));
-  return Object.keys(KEEPER_OPTIONS)
-    .sort()
-    .map((team) => ({
-      teamName: team,
-      pick: byTeam.get(team) || null,
-    }));
-}
+import { escapeHtml, fmtDate, getCurrentPicks } from './shared.js';
 
 async function getHistory(sql) {
   return sql`
@@ -119,6 +81,7 @@ function renderPage({ currentPicks, history, submissionsOpen }) {
     </button>
   </form>
   <p><a href="/admin/players">Manage Players &rarr;</a></p>
+  <p><a href="/currentkeepers">View public Current Picks page &rarr;</a></p>
 
   <h2>Current Picks (${currentPicks.filter((p) => p.pick).length} / ${currentPicks.length} teams submitted)</h2>
   <table>
@@ -157,7 +120,7 @@ export default async function handler(req, res) {
   }
 
   const [currentPicks, history, submissionsOpen] = await Promise.all([
-    getCurrentPicks(sql),
+    getCurrentPicks(sql, Object.keys(KEEPER_OPTIONS)),
     getHistory(sql),
     getSubmissionsOpen(sql),
   ]);

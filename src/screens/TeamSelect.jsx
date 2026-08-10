@@ -38,6 +38,13 @@ export default function TeamSelect({ teams, onSelect }) {
           >
             Continue
           </button>
+
+          <a
+            href="/currentkeepers"
+            className="block text-center text-sm text-gray-400 hover:text-field-green mt-4"
+          >
+            View current picks
+          </a>
         </div>
       </div>
     </div>
